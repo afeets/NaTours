@@ -1,6 +1,11 @@
 extends base
 include _reviewCard
-   
+
+block append head
+    script(src="https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.js")
+    link(href="https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.css" rel="stylesheet")
+    script(defer src='/js/mapbox.js')
+
 mixin overviewBox(label, text, icon)
     .overview-box__detail
         svg.overview-box__icon
@@ -67,7 +72,7 @@ block content
 
 
     section.section-map
-        #map
+        #map(data-locations=`${JSON.stringify(tour.locations)}` data-mapbox-token=mapboxToken data-mapbox-style=mapboxStyle)
 
     section.section-reviews
         .reviews
