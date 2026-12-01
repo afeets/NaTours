@@ -38,3 +38,9 @@ exports.getTour = catchAsync(async (req, res, next) => {
       'connect-src https://*.tiles.mapbox.com https://api.mapbox.com https://events.mapbox.com',
     );
 });
+
+exports.getLoginForm = (req,res) => {
+  res.status(200).render('login', {
+    title: `Log in to NaTours`
+  });
+}
