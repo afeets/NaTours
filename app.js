@@ -187,5 +187,5 @@ app.all('*', (req, res, next) => {
 
 // Express Global Error Handling Middleware
 app.use(globalErrorHandler);
-
+console.log(keys.NODE_ENV);
 module.exports = app;
