@@ -14,7 +14,7 @@ const cookieOptions = {
     Date.now() + keys.JWT_COOKIE_EXPIRES_IN * 24 * 60 * 60 * 1000,
   ),
   secure: false,
-  httpOnly: true,
+  httpOnly: true, // Cookie CANNOT be manipulated in browser
 };
 
 const signToken = (id) =>
@@ -73,6 +73,14 @@ exports.login = catchAsync(async (req, res, next) => {
   createSendToken(user, 200, res);
 });
 
+exports.logout = (req, res) => {
+  res.cookie('jwt', 'loggedOut', {
+    expires: new Date(Date.now() + 10 * 1000), // expire in 10 seconds
+    httpOnly: true,
+  });
+  res.status(200).json({ status: 'success' });
+};
+
 exports.protect = catchAsync(async (req, res, next) => {
   let token;
   // get token
@@ -116,31 +124,35 @@ exports.protect = catchAsync(async (req, res, next) => {
 });
 
 // Only for rendered pages, no errors
-exports.isLoggedIn = catchAsync(async (req, res, next) => {
+exports.isLoggedIn = async (req, res, next) => {
   if (req.cookies.jwt) {
-    // verification Steps
-    const decoded = await promisify(jwt.verify)(
-      req.cookies.jwt,
-      keys.JWT_SECRET,
-    );
+    try {
+      // verification Steps
+      const decoded = await promisify(jwt.verify)(
+        req.cookies.jwt,
+        keys.JWT_SECRET,
+      );
 
-    // check user still exists
-    const currentUser = await User.findById(decoded.id);
-    if (!currentUser) {
+      // check user still exists
+      const currentUser = await User.findById(decoded.id);
+      if (!currentUser) {
+        return next();
+      }
+
+      // check user changed password after token issued
+      if (currentUser.changedPasswordAfter(decoded.iat)) {
+        return next();
+      }
+
+      // There is a logged in user, pug templates have access to res.locals
+      res.locals.user = currentUser;
+      return next();
+    } catch (err) {
       return next();
     }
-
-    // check user changed password after token issued
-    if (currentUser.changedPasswordAfter(decoded.iat)) {
-      return next();
-    }
-
-    // There is a logged in user, pug templates have access to res.locals
-    res.locals.user = currentUser;
-    return next();
   }
   next();
-});
+};
 
 // restrict certain routes to certain roles
 exports.restrictTo =

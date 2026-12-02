@@ -24,3 +24,17 @@ export const login = async (email, password) => {
     showAlert('error', err.response.data.message);
   }
 };
+
+export const logout = async () => {
+  try {
+    const res = await axios({
+      method: 'GET',
+      url: '/api/v1/users/logout',
+    });
+
+    // force reload from Server NOT browser cache
+    if (res.data.status === 'success') location.reload(true);
+  } catch (err) {
+    alert('Error logging out! Try again.');
+  }
+};

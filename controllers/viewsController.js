@@ -25,22 +25,16 @@ exports.getTour = catchAsync(async (req, res, next) => {
 
   // render template with all data
 
-  res
-    .status(200)
-    .render('tour', {
-      title: `${tour.name} Tour`,
-      tour: tour,
-      mapboxToken: MAPBOX_TOKEN,
-      mapboxStyle: MAPBOX_STYLE,
-    })
-    .set(
-      'Content-Security-Policy',
-      'connect-src https://*.tiles.mapbox.com https://api.mapbox.com https://events.mapbox.com',
-    );
+  res.status(200).render('tour', {
+    title: `${tour.name} Tour`,
+    tour: tour,
+    mapboxToken: MAPBOX_TOKEN,
+    mapboxStyle: MAPBOX_STYLE,
+  });
 });
 
-exports.getLoginForm = (req,res) => {
+exports.getLoginForm = (req, res) => {
   res.status(200).render('login', {
-    title: `Log in to NaTours`
+    title: `Log in to NaTours`,
   });
-}
+};
