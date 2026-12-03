@@ -13,7 +13,7 @@ router.patch('/reset/:token', authController.resetPassword);
 // use middleware to protect all routes listed below
 router.use(authController.protect);
 
-router.route('/updatePassword/').patch(authController.updatePassword);
+router.route('/updateMyPassword/').patch(authController.updatePassword);
 router.route('/me').get(userController.getMe, userController.getUserById);
 router.route('/updateMe').patch(userController.updateMe);
 router.route('/deleteMe').delete(userController.deleteMe);

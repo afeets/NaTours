@@ -29,7 +29,6 @@ const handleJWTExpiredError = () =>
 const sendErrorDev = (err, req, res) => {
   // API
   if (req.originalUrl.startsWith('/api')) {
-    console.log(err);
     return res.status(err.statusCode).json({
       status: err.status,
       error: err,
