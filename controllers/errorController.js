@@ -15,8 +15,8 @@ const handleDuplicateFieldsDB = (err) => {
 };
 
 const handleValidationErrorDB = (err) => {
-  const errors = Object.values(err.values).map((el) => el.message);
-  const message = `Invalid input data. ${errors.join('. ')}`;
+  const errors = Object.values(err.errors).map((el) => el.message);
+  const message = errors.join('. ');
   return new AppError(message, 400);
 };
 
@@ -29,6 +29,7 @@ const handleJWTExpiredError = () =>
 const sendErrorDev = (err, req, res) => {
   // API
   if (req.originalUrl.startsWith('/api')) {
+    console.log(err);
     return res.status(err.statusCode).json({
       status: err.status,
       error: err,
@@ -89,26 +90,24 @@ module.exports = (err, req, res, next) => {
   err.statusCode = err.statusCode || 500;
   err.status = err.status || 'error';
 
+  let error = err;
+
+  // handle invalid query
+  if (error.name === 'CastError') error = handleCastErrorDB(error);
+
+  // handle duplicates
+  if (error.code === 11000) error = handleDuplicateFieldsDB(error);
+
+  // validation errors
+  if (error.name === 'ValidationError') error = handleValidationErrorDB(error);
+
+  // JWT Errors
+  if (error.name === 'JsonWebTokenError') error = handleJWTError();
+  if (error.name === 'TokenExpiredError') error = handleJWTExpiredError();
+
   if (keys.NODE_ENV === 'development') {
-    sendErrorDev(err, req, res);
+    sendErrorDev(error, req, res);
   } else if (keys.NODE_ENV === 'production') {
-    let error = { ...err };
-    error.message = err.message;
-
-    // handle invalid query
-    if (error.name === 'CastError') error = handleCastErrorDB(error);
-
-    // handle duplicates
-    if (error.code === '11000') error = handleDuplicateFieldsDB(error);
-
-    // validation errors
-    if (error.name === 'ValidationError')
-      error = handleValidationErrorDB(error);
-
-    // JWT Errors
-    if (error.name === 'JsonWebTokenError') error = handleJWTError();
-    if (error.name === 'TokenExpiredError') error = handleJWTExpiredError();
-
     sendErrorProd(error, req, res);
   }
 };
